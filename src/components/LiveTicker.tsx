@@ -103,12 +103,12 @@ export const LiveTicker: React.FC<LiveTickerProps> = ({
             {aiPhrasingEnabled ? (
               <>
                 <Sparkles className="w-3 h-3 text-purple-300" />
-                AI Phrasing: ON
+                Smart lines: ON
               </>
             ) : (
               <>
                 <Database className="w-3 h-3 text-slate-300" />
-                Raw Data: ON
+                Raw data: ON
               </>
             )}
           </button>
@@ -235,13 +235,13 @@ export const LiveTicker: React.FC<LiveTickerProps> = ({
                         }`}
                       >
                         {!aiPhrasingEnabled ? (
-                          'Data-only'
+                          'Raw data'
+                        ) : item.followedRole !== null ? (
+                          'Your captain'
                         ) : isAiTag ? (
-                          <>
-                            <Sparkles className="w-2.5 h-2.5" /> AI-phrased
-                          </>
+                          'Key moment'
                         ) : (
-                          'Routine · template'
+                          'Routine'
                         )}
                       </span>
                     </div>
