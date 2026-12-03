@@ -148,7 +148,7 @@ Events: ${JSON.stringify(compactEvents)}`;
     let usedModel = '';
 
     if (groqKey) {
-      usedModel = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
+      usedModel = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
       const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
