@@ -1,0 +1,42 @@
+[
+  {
+    "id": "wc2022_final",
+    "title": "Argentina 3-3 France",
+    "subtitle": "2022 World Cup Final \u2022 4-2 Pens",
+    "sport": "football",
+    "filename": "/data/matches/wc2022_final.json",
+    "phrasingQuality": "AI-phrased"
+  },
+  {
+    "id": "euro2024_final",
+    "title": "Spain 2-1 England",
+    "subtitle": "UEFA Euro 2024 Final",
+    "sport": "football",
+    "filename": "/data/matches/euro2024_final.json",
+    "phrasingQuality": "Template phrasing"
+  },
+  {
+    "id": "wc2022_ned_arg",
+    "title": "Netherlands 2-2 Argentina",
+    "subtitle": "2022 World Cup QF \u2022 3-4 Pens",
+    "sport": "football",
+    "filename": "/data/matches/wc2022_ned_arg.json",
+    "phrasingQuality": "Template phrasing"
+  },
+  {
+    "id": "t20wc2024_final",
+    "title": "India vs South Africa",
+    "subtitle": "2024 T20 World Cup Final \u2022 IND won by 7 runs",
+    "sport": "cricket",
+    "filename": "/data/matches/t20wc2024_final.json",
+    "phrasingQuality": "AI-phrased"
+  },
+  {
+    "id": "t20wc2022_ind_pak",
+    "title": "India vs Pakistan",
+    "subtitle": "2022 T20 World Cup \u2022 Last-ball thriller",
+    "sport": "cricket",
+    "filename": "/data/matches/t20wc2022_ind_pak.json",
+    "phrasingQuality": "Template phrasing"
+  }
+]
