@@ -16,6 +16,7 @@ class SpeechEngine {
   private selectedVoiceURI: string | null = null;
   private audioCtx: AudioContext | null = null;
   private unlocked = false;
+  private currentUtterance: SpeechSynthesisUtterance | null = null;
 
   public isSupported(): boolean {
     return typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -131,6 +132,9 @@ class SpeechEngine {
   public clear(): void {
     this.queue = [];
     this.isSpeaking = false;
+    if (this.currentUtterance) {
+      this.currentUtterance = null;
+    }
     if (this.isSupported()) {
       window.speechSynthesis.cancel();
     }
@@ -151,6 +155,7 @@ class SpeechEngine {
     }
 
     const utterance = new SpeechSynthesisUtterance(next.text);
+    this.currentUtterance = utterance;
     utterance.volume = this.volume;
     utterance.rate = 1.08; // Crisp, slightly brisk sports delivery
     utterance.pitch = next.isGoal ? 1.08 : 1.0;
@@ -167,17 +172,18 @@ class SpeechEngine {
     }
 
     const finish = () => {
+      this.currentUtterance = null;
       this.isSpeaking = false;
       this.processNext();
     };
-
-    utterance.onend = finish;
-    utterance.onerror = finish;
 
     // Safety timeout in case a browser speech engine hangs
     const safetyMs = Math.max(3500, next.text.length * 140);
     const safetyTimer = setTimeout(() => {
       if (this.isSpeaking) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {}
         finish();
       }
     }, safetyMs);
