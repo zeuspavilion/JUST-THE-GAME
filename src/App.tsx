@@ -1239,8 +1239,51 @@ export default function App() {
       {/* Footer with dynamic attribution */}
       <footer className="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-300 space-y-1">
         <p>
-          {matchData?.match.attribution ??
-            'Football data: StatsBomb Open Data (CC BY 4.0) • Cricket data: Cricsheet (CC BY 4.0)'}
+          {matchData?.match.sport === 'cricket' ? (
+            <>
+              Data source:{' '}
+              <a
+                href="https://cricsheet.org/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-white"
+              >
+                Cricsheet
+              </a>
+              , licensed under{' '}
+              <a
+                href="https://opendatacommons.org/licenses/by/1.0/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-white"
+              >
+                ODC-By 1.0
+              </a>
+              .
+            </>
+          ) : (
+            <>
+              Data source:{' '}
+              <a
+                href="https://github.com/statsbomb/open-data"
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-white"
+              >
+                StatsBomb Open Data
+              </a>{' '}
+              (
+              <a
+                href="https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-white"
+              >
+                User Agreement
+              </a>
+              ).
+            </>
+          )}
         </p>
         <p className="text-slate-400">
           Just the Game • Unified event-to-speech engine for Football &amp; Cricket
