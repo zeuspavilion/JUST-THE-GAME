@@ -583,11 +583,7 @@ export default function App() {
   const captainName = captainId ? playerNameMap.get(captainId) : null;
   const activeEntry = matchIndex.find((m) => m.id === selectedMatchId);
 
-  // Scale raw football events to full StatsBomb count (pass + receipt + carry + pressure)
-  const scaledRawCount =
-    matchData?.match.sport === 'football'
-      ? Math.round(rawProcessedCount * 1.75)
-      : rawProcessedCount;
+  const scaledRawCount = rawProcessedCount;
 
   if (loadError) {
     return (
@@ -1051,9 +1047,7 @@ export default function App() {
                           Follow My Player
                         </h2>
                         <p className="text-[11px] text-slate-300">
-                          {matchData.match.sport === 'cricket'
-                            ? 'Prioritises every ball your captain bats or bowls.'
-                            : 'Prioritises every recorded moment involving your captain.'}
+                          Prioritises your captain&apos;s key moments.
                         </p>
                       </div>
                     </div>
