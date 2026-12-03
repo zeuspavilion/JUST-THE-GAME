@@ -43,6 +43,7 @@ interface PendingDelayedItem {
 }
 
 const STORAGE_SYNC_KEY = 'jtg_sync_offset_sec';
+const STORAGE_CUSTOM_KEY = 'jtg_custom_ai_key';
 
 export default function App() {
   const [matchIndex, setMatchIndex] = useState<MatchIndexEntry[]>([]);
@@ -91,6 +92,7 @@ export default function App() {
   const [recapWindow, setRecapWindow] = useState<RecapWindowMinutes>(10);
   const [recapResult, setRecapResult] = useState<RecapResult | null>(null);
   const [recapLoading, setRecapLoading] = useState(false);
+  const [customApiKey, setCustomApiKey] = useState<string>(() => localStorage.getItem(STORAGE_CUSTOM_KEY) || '');
 
   // Refs for accurate timer & sync buffer
   const pendingBufferRef = useRef<PendingDelayedItem[]>([]);
@@ -563,7 +565,8 @@ export default function App() {
       recapWindow,
       captainId,
       viceCaptainId,
-      playerNameMap
+      playerNameMap,
+      customApiKey
     );
     setRecapResult(res);
     setRecapLoading(false);
@@ -1144,6 +1147,29 @@ export default function App() {
                   <p className="text-[11px] text-slate-300">
                     Delay audio by 0–60s so spoilers never arrive before your TV stream.
                   </p>
+                </section>
+
+                {/* Optional Bring-Your-Own AI Key (stored locally in browser) */}
+                <section className="bg-[#141923] border border-slate-800/90 rounded-2xl p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-white">
+                      Use Your Own AI Key (Optional)
+                    </span>
+                    <span className="text-[11px] text-slate-400">Stored in browser only</span>
+                  </div>
+                  <input
+                    type="password"
+                    value={customApiKey}
+                    onChange={(e) => {
+                      const val = e.target.value.trim();
+                      setCustomApiKey(val);
+                      if (val) localStorage.setItem(STORAGE_CUSTOM_KEY, val);
+                      else localStorage.removeItem(STORAGE_CUSTOM_KEY);
+                    }}
+                    placeholder="Optional: paste Groq (gsk_...) or Gemini (AIza...) key"
+                    className="w-full bg-[#0F131C] border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-rose-500/60"
+                    aria-label="Optional custom AI API key"
+                  />
                 </section>
               </div>
 

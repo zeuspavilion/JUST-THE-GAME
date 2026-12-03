@@ -111,7 +111,8 @@ export async function generateRecap(
   windowMinutes: RecapWindowMinutes,
   captainId: string | null,
   viceCaptainId: string | null,
-  playerNames: Map<string, string>
+  playerNames: Map<string, string>,
+  customApiKey?: string
 ): Promise<RecapResult> {
   const fallback = buildDeterministicRecap(
     events,
@@ -145,6 +146,54 @@ export async function generateRecap(
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 6000);
+
+    // If user provided their own key in Settings, call provider directly from browser
+    if (customApiKey && customApiKey.trim()) {
+      const key = customApiKey.trim();
+      const prompt = `Summarize the last ${windowMinutes} minutes of this ${sport} match in under 35 words. Current score: ${latest?.scoreText ?? '0-0'}. Followed Captain: ${captainId ? playerNames.get(captainId) ?? 'None' : 'None'}. Use ONLY facts in these events: ${JSON.stringify(compactEvents.filter((e) => e.isKey).slice(-15))}`;
+      const isGroq = key.startsWith('gsk_');
+      const res = isGroq
+        ? await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${key}`,
+            },
+            signal: controller.signal,
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              messages: [{ role: 'user', content: prompt }],
+              temperature: 0.2,
+              max_tokens: 90,
+            }),
+          })
+        : await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.2, maxOutputTokens: 90 },
+              }),
+            }
+          );
+      clearTimeout(timer);
+      if (!res.ok) return fallback;
+      const d = await res.json();
+      const text = isGroq
+        ? d?.choices?.[0]?.message?.content?.trim()
+        : d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!text) return fallback;
+      return {
+        text,
+        windowMinutes,
+        eventCount: fallback.eventCount,
+        source: 'gemini',
+        sourceLabel: 'Written by AI (your key), checked against match data',
+      };
+    }
 
     const res = await fetch('/api/recap', {
       method: 'POST',
