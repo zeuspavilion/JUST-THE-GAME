@@ -615,7 +615,7 @@ export default function App() {
                   JUST THE GAME
                 </span>
                 <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35">
-                  Dream11 AI
+                  AI Companion
                 </span>
               </div>
               <p className="text-[11px] text-slate-300">
@@ -1249,7 +1249,7 @@ export default function App() {
             'Football data: StatsBomb Open Data (CC BY 4.0) • Cricket data: Cricsheet (CC BY 4.0)'}
         </p>
         <p className="text-slate-400">
-          Dream11 Just the Game • Unified event-to-speech engine for Football &amp; Cricket
+          Just the Game • Unified event-to-speech engine for Football &amp; Cricket
         </p>
       </footer>
 

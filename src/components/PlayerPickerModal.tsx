@@ -66,7 +66,7 @@ export const PlayerPickerModal: React.FC<PlayerPickerModalProps> = ({
           <div>
             <h3 className="text-base font-bold text-white">Follow My Player</h3>
             <p className="text-xs text-slate-300">
-              Pick your Dream11 Captain (2x) &amp; Vice-Captain (1.5x)
+              Pick your Fantasy Captain (2x) &amp; Vice-Captain (1.5x)
             </p>
           </div>
           <button
