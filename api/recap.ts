@@ -97,8 +97,9 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ ok: false, fallback: true, reason: 'Method not allowed' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  const groqKey = process.env.GROQ_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (!groqKey && !geminiKey) {
     return res.status(200).json({ ok: false, fallback: true, reason: 'No server key configured' });
   }
 
@@ -118,7 +119,6 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({ ok: false, fallback: true, reason: 'No events in window' });
   }
 
-  // Keep only key events + followed player events to fit a tight prompt
   const captainLower = body.captainName?.toLowerCase() ?? null;
   const vcLower = body.viceCaptainName?.toLowerCase() ?? null;
   const involvesFollowed = (e: RecapEventInput) =>
@@ -131,7 +131,6 @@ export default async function handler(req: any, res: any) {
     .filter((e) => e.isKey || involvesFollowed(e))
     .slice(-20);
 
-  const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
   const prompt = `You are a concise ${body.sport || 'sports'} audio companion.
 Summarize the last ${windowMinutes} minutes of play in under 35 words.
 Current score: ${body.currentScore || '0-0'}.
@@ -145,32 +144,62 @@ Events: ${JSON.stringify(compactEvents)}`;
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5500);
+    let text = '';
+    let usedModel = '';
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
+    if (groqKey) {
+      usedModel = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${groqKey}`,
+        },
         signal: controller.signal,
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 90 },
+          model: usedModel,
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.2,
+          max_tokens: 90,
         }),
-      }
-    );
-    clearTimeout(timeout);
-
-    if (!response.ok) {
-      return res.status(200).json({
-        ok: false,
-        fallback: true,
-        reason: `Gemini HTTP ${response.status}`,
       });
-    }
+      clearTimeout(timeout);
 
-    const data = await response.json();
-    const text: string =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
+      if (!response.ok) {
+        return res.status(200).json({
+          ok: false,
+          fallback: true,
+          reason: `Groq HTTP ${response.status}`,
+        });
+      }
+      const data = await response.json();
+      text = data?.choices?.[0]?.message?.content?.trim() ?? '';
+    } else if (geminiKey) {
+      usedModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${usedModel}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 90 },
+          }),
+        }
+      );
+      clearTimeout(timeout);
+
+      if (!response.ok) {
+        return res.status(200).json({
+          ok: false,
+          fallback: true,
+          reason: `Gemini HTTP ${response.status}`,
+        });
+      }
+      const data = await response.json();
+      text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
+    }
 
     if (!validateRecapOutput(text, visibleEvents, body)) {
       return res.status(200).json({
@@ -184,7 +213,7 @@ Events: ${JSON.stringify(compactEvents)}`;
       ok: true,
       fallback: false,
       text,
-      model,
+      model: usedModel,
     });
   } catch {
     return res.status(200).json({

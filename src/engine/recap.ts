@@ -171,7 +171,7 @@ export async function generateRecap(
       windowMinutes,
       eventCount: fallback.eventCount,
       source: 'gemini',
-      sourceLabel: 'Written by Gemini, checked against match data',
+      sourceLabel: 'Written by AI, checked against match data',
     };
   } catch {
     return fallback;
