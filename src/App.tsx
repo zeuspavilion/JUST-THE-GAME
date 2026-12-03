@@ -403,9 +403,11 @@ export default function App() {
       createdAt: Date.now(),
     };
 
-    // At 5x and 10x fast-forward speeds, only goals (or wickets in cricket) speak
+    // At 5x/10x in Action Tracker, only goals/wickets speak; Name Tracker stays active (rate-limited by queue)
     const shouldSpeak =
-      speedRef.current >= 5 ? ev.isGoalOrWicket : evalRes.shouldSpeak;
+      speedRef.current >= 5 && modeRef.current === 'action'
+        ? ev.isGoalOrWicket
+        : evalRes.shouldSpeak;
 
     const delayMs = syncOffsetRef.current * 1000;
     if (delayMs <= 0) {
